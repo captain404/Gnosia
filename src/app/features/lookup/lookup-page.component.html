@@ -1,0 +1,260 @@
+<div class="lookup-layout">
+  <div class="primary-column">
+    <header class="page-head">
+      <div>
+        <p class="gnosia-kicker">Context-aware lookup</p>
+        <h1>Every word has a situation.</h1>
+        <p class="lede">A word, an idiom, a scrap of jargon, or a whole paragraph. The dictionary supplies the facts; the context decides which facts matter.</p>
+      </div>
+      <div class="head-badges">
+        <span class="gnosia-badge" [class.green]="!settings.isMockMode()" [class.gold]="settings.isMockMode()">
+          {{ settings.isMockMode() ? 'Mock mode' : 'Cloud mode' }}
+        </span>
+        <span class="gnosia-badge">{{ settings.dictionarySource() === 'both' ? 'WordNet + Wiktionary' : settings.dictionarySource() === 'auto' ? 'Auto sources' : settings.dictionarySource() }}</span>
+      </div>
+    </header>
+
+    <app-lookup-composer
+      [running]="running()"
+      [whisperEnabled]="settings.settings().featureWhisper"
+      [mockMode]="settings.isMockMode()"
+      (submit)="onComposerSubmit($event)"
+      (cancel)="onCancel()"
+    />
+
+    @if (running()) {
+      <div class="progress-card gnosia-card">
+        <app-stage-progress [stages]="store.state().stages" />
+        <div class="progress-foot">
+          <span>{{ store.state().statusMessage || 'Working…' }}</span>
+          <button type="button" class="gnosia-link-button" (click)="onCancel()">Cancel lookup</button>
+        </div>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <section class="error-card gnosia-card" role="alert">
+        <div class="error-icon"><app-icon name="close" [size]="20" /></div>
+        <div class="error-copy">
+          <span class="gnosia-badge red">{{ err.code }}</span>
+          <h2>{{ err.message }}</h2>
+          @if (err.code === 'CONSENT_REQUIRED') {
+            <p>Cloud mode is enabled and an API key is present. Before the first request, confirm that your input may be sent to OpenRouter. Dictionary lookups always stay local.</p>
+            <p class="consent-note"><app-icon name="lock" [size]="14" /> The key is stored only in this browser and is never logged.</p>
+          } @else if (err.code === 'INVALID_OUTPUT') {
+            <p>The model response did not pass schema and grounding checks after one repair attempt. Nothing unvalidated is shown as a definition.</p>
+          } @else if (err.code === 'PROVIDER_EXHAUSTED') {
+            <p>Every configured model failed. You can retry, switch models in Settings, or continue with the local dictionary.</p>
+          } @else if (err.code === 'DICTIONARY_MISS') {
+            <p>No local entry was found for this input. Enable cloud mode for a contextual explanation, or try one of the seeded words.</p>
+          } @else {
+            <p>{{ err.detail || 'The lookup could not be completed.' }}</p>
+          }
+          @if (err.detail && err.code !== 'UNKNOWN') {
+            <details class="error-detail"><summary>Technical detail</summary><code>{{ err.detail }}</code></details>
+          }
+          <div class="error-actions">
+            @if (err.code === 'CONSENT_REQUIRED') {
+              <button type="button" class="action primary" (click)="allowCloudAndRetry()">Allow and retry</button>
+              <button type="button" class="action" (click)="useLocalOnly()">Use local only</button>
+            } @else if (err.recovery === 'settings') {
+              <a class="action primary" routerLink="/settings">Open settings</a>
+            } @else if (err.recovery === 'local') {
+              <button type="button" class="action primary" (click)="useLocalOnly()">Use local mode</button>
+              <button type="button" class="action" (click)="retry()">Try again</button>
+            } @else {
+              <button type="button" class="action primary" (click)="retry()">Try again</button>
+            }
+            @if (lastRequest(); as request) {
+              <span class="retry-note">Retry: “{{ request.text.slice(0, 60) }}{{ request.text.length > 60 ? '…' : '' }}”</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      @if (store.entries().length) {
+        <section class="fallback-card gnosia-card">
+          <div class="fallback-head">
+            <span class="gnosia-badge green">Dictionary fallback</span>
+            <span>These sourced senses are still available even though the contextual explanation failed.</span>
+          </div>
+          @for (entry of store.entries(); track entry.id) {
+            <div class="fallback-entry">
+              <span class="fallback-pos">{{ entry.partOfSpeech }}</span>
+              <span class="fallback-gloss">{{ entry.senses[0]?.gloss }}</span>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (result(); as res) {
+      @if (res.kind === 'dictionary') {
+        <app-dictionary-card
+          [entries]="res.entries"
+          [selection]="selection()"
+          [saved]="saved()"
+          (senseSelected)="onSenseSelected($event)"
+          (save)="toggleSave()"
+          (copy)="copyMarkdown()"
+          (speak)="speak()"
+          (regenerate)="regenerate()"
+        />
+      } @else if (res.contextResult) {
+        <app-contextual-card
+          [result]="res.contextResult"
+          [validation]="res.validation"
+          [provider]="res.provider"
+          [model]="res.model"
+          [usedCache]="res.usedCache"
+          [saved]="saved()"
+          [dictionarySources]="dictionarySources()"
+          (termSelected)="onTermSelected($event)"
+          (save)="toggleSave()"
+          (copy)="copyMarkdown()"
+          (speak)="speak()"
+          (regenerate)="regenerate()"
+        />
+      }
+    }
+
+    @if (sessions.currentLookups().length > 1) {
+      <section class="session-history">
+        <div class="section-head">
+          <span class="gnosia-kicker">Earlier in this session</span>
+          <span class="gnosia-muted">{{ sessions.currentLookups().length }} lookups</span>
+        </div>
+        <div class="session-list">
+          @for (lookup of sessions.currentLookups().slice(1, 6); track lookup.id) {
+            <button type="button" class="session-item" (click)="onShowStored(lookup.id)">
+              <span class="gnosia-badge">{{ lookup.label.replace('_', ' ') }}</span>
+              <span class="session-text">{{ lookup.text }}</span>
+              <span class="session-time">{{ lookup.createdAt | date: 'HH:mm' }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (showEmpty()) {
+      <section class="empty-state">
+        <div class="empty-mark" aria-hidden="true">
+          <span>“</span>
+          <app-icon name="spark" [size]="26" />
+          <span>”</span>
+        </div>
+        <h2>A dictionary that reads the room.</h2>
+        <p>Look up <em>bank</em> and the local WordNet subset handles it without a model call. Try <em>bite the bullet</em>, or paste a paragraph to see contextual interpretation and notable terms.</p>
+        <div class="empty-points">
+          <div><app-icon name="book" [size]="18" /><span><strong>Two sources</strong>WordNet facts plus live Wiktionary, with provenance.</span></div>
+          <div><app-icon name="spark" [size]="18" /><span><strong>Sense aware</strong>Embeddings choose the reading that fits the context.</span></div>
+          <div><app-icon name="lock" [size]="18" /><span><strong>Local-first</strong>Sessions and saved entries stay in your browser.</span></div>
+        </div>
+      </section>
+    }
+  </div>
+
+  <aside class="inspector">
+    <div class="inspector-head">
+      <span class="gnosia-kicker">Inspector</span>
+      @if (result()?.usedCache) { <span class="gnosia-badge gold">Cache hit</span> }
+    </div>
+
+    @if (result(); as res) {
+      <section class="inspect-block">
+        <h3>Classification</h3>
+        <dl>
+          <div><dt>Label</dt><dd>{{ res.classification.label.replace('_', ' ') }}</dd></div>
+          <div><dt>Confidence</dt><dd>{{ (res.classification.confidence * 100).toFixed(0) }}%</dd></div>
+          <div><dt>Classified by</dt><dd>{{ res.classification.provider }}</dd></div>
+          <div><dt>Language</dt><dd>{{ res.normalized.language }}</dd></div>
+          <div><dt>Tokens</dt><dd>{{ res.normalized.tokens.length }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="inspect-block">
+        <h3>Answer provenance</h3>
+        <dl>
+          <div><dt>Provider</dt><dd>{{ res.provider }}</dd></div>
+          @if (res.model) { <div><dt>Model</dt><dd class="mono">{{ res.model }}</dd></div> }
+          <div><dt>Validation</dt><dd>{{ res.validation ? (res.validation.ok ? 'passed' : 'failed') : 'dictionary facts' }}</dd></div>
+          @if (res.senseSelection) {
+            <div><dt>Sense method</dt><dd>{{ res.senseSelection.method }}</dd></div>
+            <div><dt>Sense confidence</dt><dd>{{ (res.senseSelection.confidence * 100).toFixed(0) }}%</dd></div>
+          }
+        </dl>
+        @if (selectedSenseText()) {
+          <p class="sense-preview">{{ selectedSenseText() }}</p>
+        }
+      </section>
+
+      <section class="inspect-block">
+        <h3>Timings</h3>
+        <div class="timing-list">
+          @for (stage of store.state().stages; track stage.id) {
+            @if (stage.status !== 'pending' && stage.status !== 'skipped') {
+              <div class="timing-row">
+                <span>{{ stage.label }}</span>
+                <span>{{ store.state().timings[stage.id] ? store.state().timings[stage.id] + ' ms' : '—' }}</span>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      @if (res.debug?.context; as context) {
+        <section class="inspect-block">
+          <h3>Retrieved context</h3>
+          @if (context.retrievedLookups.length) {
+            <div class="context-list">
+              @for (lookup of context.retrievedLookups; track lookup.lookupId) {
+                <div class="context-row">
+                  <span>{{ lookup.text }}</span>
+                  <code>{{ lookup.score.toFixed(2) }}</code>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="none">No related past lookups passed the relevance threshold.</p>
+          }
+          <p class="token-note">Estimated prompt: ~{{ context.tokenEstimate }} tokens · {{ context.recentTurns.length }} recent turns</p>
+        </section>
+      }
+
+      @if (res.validation?.issues?.length) {
+        <section class="inspect-block">
+          <h3>Validation issues</h3>
+          <ul class="issue-list">
+            @for (issue of res.validation.issues; track issue.message) {
+              <li [class.error]="issue.severity === 'error'">
+                <span class="gnosia-badge" [class.red]="issue.severity === 'error'">{{ issue.code }}</span>
+                {{ issue.message }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <a class="debug-link" routerLink="/debug">Open full pipeline inspector <app-icon name="arrow" [size]="14" /></a>
+    } @else {
+      <section class="inspect-empty">
+        <app-icon name="spark" [size]="24" />
+        <p>Run a lookup to see classification, timing, retrieved context, validation, and provider provenance.</p>
+        <div class="inspect-facts">
+          <span>Cache TTL <strong>3 days</strong></span>
+          <span>History pruning <strong>3 days</strong></span>
+          <span>Local dictionary <strong>IndexedDB</strong></span>
+        </div>
+      </section>
+    }
+
+    @if (senseSelector.embeddingStatus().state === 'loading') {
+      <section class="inspect-block embedding">
+        <h3>Embedding model</h3>
+        <p>{{ senseSelector.embeddingStatus().message }}</p>
+        <div class="mini-track"><span [style.width.%]="(senseSelector.embeddingStatus().progress || 0) * 100"></span></div>
+        <p class="token-note">{{ senseSelector.embeddingStatus().device }} · Transformers.js</p>
+      </section>
+    }
+  </aside>
+</div>

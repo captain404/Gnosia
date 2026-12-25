@@ -1,0 +1,94 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/lookup" aria-label="Gnosia home">
+      <span class="brand-mark" aria-hidden="true">
+        <app-icon name="book" [size]="24" />
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">Gnosia</span>
+        <span class="brand-sub">Dictionary &amp; context agent</span>
+      </span>
+    </a>
+
+    <button type="button" class="new-lookup" (click)="newLookup()">
+      <app-icon name="plus" [size]="18" />
+      <span>New lookup</span>
+      <kbd>N</kbd>
+    </button>
+
+    <nav class="main-nav" aria-label="Primary">
+      @for (item of navItems; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/lookup' }">
+          <app-icon [name]="item.icon" [size]="19" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="history">
+      <div class="history-head">
+        <span class="gnosia-kicker">Recent sessions</span>
+        @if (sessions.hasHistory()) {
+          <span class="history-count">{{ sessions.summaries().length }}</span>
+        }
+      </div>
+      <div class="history-list">
+        @for (item of sessions.summaries().slice(0, 9); track item.session.id) {
+          <button
+            type="button"
+            class="history-item"
+            [class.active]="item.session.id === sessions.sessionId()"
+            (click)="openSession(item.session.id)"
+          >
+            <span class="history-dot" aria-hidden="true"></span>
+            <span class="history-copy">
+              <span class="history-title">{{ item.session.title }}</span>
+              <span class="history-meta">{{ item.count }} lookup{{ item.count === 1 ? '' : 's' }} · {{ item.session.updatedAt | date: 'MMM d' }}</span>
+            </span>
+          </button>
+        } @empty {
+          <p class="history-empty">Your lookups will appear here. Unsaved history is pruned after 3 days.</p>
+        }
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="mode-chip" [class.mock]="settings.isMockMode()" [class.cloud]="!settings.isMockMode()">
+        <app-icon [name]="settings.isMockMode() ? 'spark' : 'cloud'" [size]="15" />
+        <span>{{ settings.isMockMode() ? 'Mock mode · offline' : 'Cloud mode · OpenRouter' }}</span>
+      </div>
+      <div class="foot-actions">
+        <button type="button" class="icon-button" (click)="toggleTheme()" [attr.aria-label]="themeIsDark() ? 'Switch to light theme' : 'Switch to dark theme'" title="Toggle theme">
+          <app-icon [name]="themeIsDark() ? 'sun' : 'moon'" [size]="19" />
+        </button>
+        <a class="icon-button" routerLink="/debug" aria-label="Open debug inspector" title="Pipeline inspector">
+          <app-icon name="settings" [size]="18" />
+        </a>
+      </div>
+      <p class="privacy-note">Local-first. Nothing leaves this device unless cloud mode is on.</p>
+    </div>
+  </aside>
+
+  <div class="mobile-bar">
+    <a class="brand compact" routerLink="/lookup">
+      <span class="brand-mark" aria-hidden="true"><app-icon name="book" [size]="20" /></span>
+      <span class="brand-title">Gnosia</span>
+    </a>
+    <button type="button" class="icon-button" (click)="toggleTheme()" aria-label="Toggle theme">
+      <app-icon [name]="themeIsDark() ? 'sun' : 'moon'" [size]="19" />
+    </button>
+  </div>
+
+  <main class="main">
+    <router-outlet />
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile primary">
+    @for (item of mobileNav; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/lookup' }">
+        <app-icon [name]="item.icon" [size]="21" />
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</div>

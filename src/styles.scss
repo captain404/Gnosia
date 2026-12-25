@@ -1,0 +1,237 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$orange-palette,
+      tertiary: mat.$green-palette,
+    ),
+    typography: (
+      plain-family: ('Inter', 'Segoe UI', system-ui, sans-serif),
+      brand-family: ('Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif),
+      regular-weight: 400,
+      medium-weight: 500,
+      bold-weight: 700,
+    ),
+    density: 0,
+  ));
+}
+
+:root {
+  --gnosia-bg: #f4eee2;
+  --gnosia-bg-2: #ece3d3;
+  --gnosia-surface: #fffaf1;
+  --gnosia-surface-raised: #fffdf8;
+  --gnosia-surface-muted: #f3ebdd;
+  --gnosia-ink: #2a2119;
+  --gnosia-ink-soft: #594a3b;
+  --gnosia-muted: #7a6a58;
+  --gnosia-line: rgba(77, 58, 39, 0.14);
+  --gnosia-line-strong: rgba(77, 58, 39, 0.28);
+  --gnosia-accent: #9c4d24;
+  --gnosia-accent-soft: #f2ddcc;
+  --gnosia-gold: #a97f34;
+  --gnosia-gold-soft: #f4e7c9;
+  --gnosia-green: #3f6b52;
+  --gnosia-red: #a33a2c;
+  --gnosia-blue: #3d5f82;
+  --gnosia-shadow: 0 18px 45px rgba(66, 45, 23, 0.1), 0 2px 8px rgba(66, 45, 23, 0.06);
+  --gnosia-shadow-soft: 0 8px 24px rgba(66, 45, 23, 0.07);
+  --gnosia-radius: 22px;
+  --gnosia-radius-sm: 14px;
+  --gnosia-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --gnosia-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --gnosia-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --gnosia-header-height: 64px;
+  --gnosia-sidebar-width: 282px;
+}
+
+html[data-theme='dark'] {
+  --gnosia-bg: #171310;
+  --gnosia-bg-2: #1e1915;
+  --gnosia-surface: #221c17;
+  --gnosia-surface-raised: #29221c;
+  --gnosia-surface-muted: #1d1814;
+  --gnosia-ink: #f1e6d5;
+  --gnosia-ink-soft: #d0bea8;
+  --gnosia-muted: #a99882;
+  --gnosia-line: rgba(236, 217, 191, 0.13);
+  --gnosia-line-strong: rgba(236, 217, 191, 0.25);
+  --gnosia-accent: #e09155;
+  --gnosia-accent-soft: #3a2619;
+  --gnosia-gold: #d7b16a;
+  --gnosia-gold-soft: #332a1a;
+  --gnosia-green: #82b397;
+  --gnosia-red: #e08a7d;
+  --gnosia-blue: #93b4d8;
+  --gnosia-shadow: 0 18px 45px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --gnosia-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(180, 125, 62, 0.12), transparent 65%),
+    radial-gradient(900px 500px at 5% 105%, rgba(72, 100, 79, 0.08), transparent 60%),
+    var(--gnosia-bg);
+  color: var(--gnosia-ink);
+  font-family: var(--gnosia-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--gnosia-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+a {
+  color: var(--gnosia-accent);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--gnosia-accent-soft);
+  color: var(--gnosia-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gnosia-accent);
+  outline-offset: 2px;
+}
+
+.gnosia-card {
+  background: var(--gnosia-surface);
+  border: 1px solid var(--gnosia-line);
+  border-radius: var(--gnosia-radius);
+  box-shadow: var(--gnosia-shadow-soft);
+}
+
+.gnosia-kicker {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gnosia-muted);
+}
+
+.gnosia-serif {
+  font-family: var(--gnosia-serif);
+}
+
+.gnosia-muted {
+  color: var(--gnosia-muted);
+}
+
+.gnosia-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--gnosia-surface-muted);
+  border: 1px solid var(--gnosia-line);
+  color: var(--gnosia-ink-soft);
+  white-space: nowrap;
+}
+
+.gnosia-badge.accent {
+  background: var(--gnosia-accent-soft);
+  border-color: transparent;
+  color: var(--gnosia-accent);
+}
+
+.gnosia-badge.gold {
+  background: var(--gnosia-gold-soft);
+  border-color: transparent;
+  color: var(--gnosia-gold);
+}
+
+.gnosia-badge.green {
+  background: color-mix(in srgb, var(--gnosia-green) 14%, transparent);
+  border-color: transparent;
+  color: var(--gnosia-green);
+}
+
+.gnosia-badge.red {
+  background: color-mix(in srgb, var(--gnosia-red) 14%, transparent);
+  border-color: transparent;
+  color: var(--gnosia-red);
+}
+
+.gnosia-icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.gnosia-link-button {
+  border: 0;
+  background: transparent;
+  color: var(--gnosia-accent);
+  padding: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gnosia-link-button:hover {
+  text-decoration: underline;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--gnosia-ink);
+  --mdc-snackbar-supporting-text-color: var(--gnosia-bg);
+}
+
+.mat-mdc-dialog-surface {
+  border-radius: var(--gnosia-radius) !important;
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

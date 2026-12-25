@@ -1,0 +1,40 @@
+.library-page { max-width: 1180px; margin: 0 auto; padding-top: clamp(26px, 4vw, 52px); display: flex; flex-direction: column; gap: 18px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.page-head h1 { font-size: clamp(2rem, 3.8vw, 2.9rem); margin: 7px 0 8px; letter-spacing: -0.035em; }
+.lede { color: var(--gnosia-muted); max-width: 62ch; font-size: 0.89rem; line-height: 1.6; margin: 0; }
+.export-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.action { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--gnosia-line-strong); background: var(--gnosia-surface); color: var(--gnosia-ink-soft); border-radius: 9px; padding: 7px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+.action:hover { background: var(--gnosia-surface-muted); }
+.action:disabled { opacity: 0.45; cursor: not-allowed; }
+.action.primary { background: var(--gnosia-ink); color: var(--gnosia-bg); border-color: transparent; }
+.filters { display: flex; align-items: center; gap: 18px; padding: 10px 14px; flex-wrap: wrap; }
+.search-field { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; color: var(--gnosia-muted); }
+.search-field input { width: 100%; border: 0; background: transparent; color: var(--gnosia-ink); padding: 7px 0; outline: none; font-size: 0.85rem; }
+.label-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.label-filters button { border: 1px solid transparent; background: transparent; color: var(--gnosia-muted); border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+.label-filters button:hover { color: var(--gnosia-ink); }
+.label-filters button.active { background: var(--gnosia-accent-soft); color: var(--gnosia-accent); }
+.saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.saved-card { display: flex; flex-direction: column; overflow: hidden; transition: transform 180ms ease, box-shadow 180ms ease; }
+.saved-card:hover { transform: translateY(-2px); box-shadow: var(--gnosia-shadow); }
+.saved-main { text-align: left; border: 0; background: transparent; padding: 18px 18px 12px; cursor: pointer; color: var(--gnosia-ink); display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.saved-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.saved-main h2 { font-size: 1.32rem; margin: 3px 0 0; overflow-wrap: anywhere; }
+.saved-main p { color: var(--gnosia-muted); font-size: 0.8rem; line-height: 1.55; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.saved-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--gnosia-line); font-size: 0.66rem; color: var(--gnosia-muted); flex-wrap: wrap; }
+.saved-actions { display: flex; gap: 3px; justify-content: flex-end; padding: 4px 12px 10px; }
+.icon-button { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 1px solid transparent; background: transparent; color: var(--gnosia-muted); border-radius: 8px; cursor: pointer; }
+.icon-button:hover { background: var(--gnosia-surface-muted); color: var(--gnosia-ink); }
+.icon-button.danger:hover { color: var(--gnosia-red); background: color-mix(in srgb, var(--gnosia-red) 10%, transparent); }
+.no-results { padding: 40px 24px; text-align: center; color: var(--gnosia-muted); grid-column: 1 / -1; }
+.no-results h2 { color: var(--gnosia-ink); font-size: 1.2rem; margin: 9px 0 4px; }
+.no-results p { font-size: 0.82rem; margin: 0 0 13px; }
+.empty { padding: clamp(38px, 7vw, 70px) 24px; text-align: center; max-width: 640px; margin: 14px auto; }
+.empty-mark { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; margin: 0 auto 14px; background: var(--gnosia-gold-soft); color: var(--gnosia-gold); }
+.empty h2 { font-size: 1.5rem; margin: 0 0 6px; }
+.empty p { color: var(--gnosia-muted); font-size: 0.86rem; max-width: 46ch; margin: 0 auto 16px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .page-head { flex-direction: column; align-items: flex-start; }
+  .export-actions { justify-content: flex-start; }
+  .filters { align-items: flex-start; flex-direction: column; gap: 6px; }
+}
